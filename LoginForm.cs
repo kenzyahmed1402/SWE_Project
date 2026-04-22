@@ -62,7 +62,17 @@ namespace SWE_Project
         {
             string role = cmd.Parameters["P_ROLE"].Value.ToString();
             MessageBox.Show("Welcome " + cmd.Parameters["P_FULL_NAME"].Value.ToString());
-        }
+                if (role == "PASSENGER")
+                {
+                    new TripForm(userId).Show();
+                    this.Hide();
+                }
+                if (role == "DRIVER")
+                {
+                    new DriverForm().Show();
+                    this.Hide();
+                }
+            }
 
         conn.Close();
     }
