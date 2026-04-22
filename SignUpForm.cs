@@ -39,7 +39,7 @@ namespace SWE_Project
             string pass = Password_txt.Text;
             string role = Role_txt.SelectedItem.ToString().ToUpper(); 
 
-            OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=UberApp;Password=UberApp123;");
+            OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=pola;Password=0000;");
             conn.Open();
 
             OracleCommand cmd = new OracleCommand();

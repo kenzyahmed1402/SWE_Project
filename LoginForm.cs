@@ -35,12 +35,12 @@ namespace SWE_Project
         
     private void Login_Click(object sender, EventArgs e)
     {
-        OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=UberApp;Password=UberApp123;");
+        OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=pola;Password=0000;");
         conn.Open();
 
         OracleCommand cmd = new OracleCommand();
         cmd.Connection = conn;
-        cmd.CommandText = "UberApp.LOGIN_USER";
+        cmd.CommandText = "Pola.LOGIN_USER";
         cmd.CommandType = CommandType.StoredProcedure;
         cmd.BindByName = true;
 
