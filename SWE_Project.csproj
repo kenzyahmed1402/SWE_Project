@@ -90,19 +90,11 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-<<<<<<< HEAD
     <Compile Include="DriverFormDM.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="DriverFormDM.Designer.cs">
       <DependentUpon>DriverFormDM.cs</DependentUpon>
-=======
-    <Compile Include="DriverForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="DriverForm.Designer.cs">
-      <DependentUpon>DriverForm.cs</DependentUpon>
->>>>>>> Kenzy
     </Compile>
     <Compile Include="LoginForm.cs">
       <SubType>Form</SubType>
