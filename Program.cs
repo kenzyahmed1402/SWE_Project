@@ -16,7 +16,7 @@ namespace SWE_Project
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new DriverFormDM(1));
+            Application.Run(new TripForm(2));
         }
-    }
+    } 
 }

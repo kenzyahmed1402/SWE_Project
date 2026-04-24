@@ -28,6 +28,7 @@ namespace SWE_Project
         OracleDataAdapter ratingsAdapter;
         DataSet ratingsDataSet;
 
+        int accepted_TripId = 0;
 
         public DriverFormDM(int driverId)
         {
@@ -41,14 +42,63 @@ namespace SWE_Project
         {
             cmbStatusFilter.Items.AddRange(new string[]
             {
-                "COMPLETED", "ACCEPTED", "CANCELLED"
+                "COMPLETED", "CANCELLED"
             });
             cmbStatusFilter.SelectedIndex = 0;
+
+            cmbStatusUpdate.Items.AddRange(new string[]
+            {
+                "COMPLETED", "CANCELLED","DRIVER_ON_WAY","DRIVER_ARRIVED","IN_PROGRESS"
+            });
+            cmbStatusUpdate.SelectedIndex = 0;
+
+
+            CheckAndLockIfOnTrip();
+            LoadAvailability();
             LoadPendingTrips();
         }
 
 
+        private void CheckAndLockIfOnTrip()
+        {
+            using (var conn = new OracleConnection(_connStr))
+            {
+                conn.Open();
 
+                var cmd = new OracleCommand(
+                    "SELECT TRIP_ID FROM TRIPS " +
+                    "WHERE DRIVER_ID = :driverId " +
+                    "AND STATUS IN ('ACCEPTED','DRIVER_ON_WAY','DRIVER_ARRIVED','IN_PROGRESS') " +
+                    "AND ROWNUM = 1", conn);
+                cmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+
+                object result = cmd.ExecuteScalar();
+
+                if (result != null)
+                {
+                    // Restore accepted trip ID and fill textbox
+                    accepted_TripId = Convert.ToInt32(result);
+                    TripId_txt.Text = accepted_TripId.ToString();
+                    TripId_txt.Enabled = false;
+
+                    // Lock radio buttons
+                    radioBtn_no.Checked = true;
+                    radioBtn_yes.Enabled = false;
+                    radioBtn_no.Enabled = false;
+                    btn_Save.Enabled = false;
+                }
+                else
+                {
+                    accepted_TripId = 0;
+                    TripId_txt.Text = "";
+                    TripId_txt.Enabled = false;
+
+                    radioBtn_yes.Enabled = true;
+                    radioBtn_no.Enabled = true;
+                    btn_Save.Enabled = true;
+                }
+            }
+        }
         private void groupBox1_Enter(object sender, EventArgs e)
         {
 
@@ -127,31 +177,32 @@ namespace SWE_Project
                 return;
             }
 
-            int tripId = Convert.ToInt32(
-                dgvPending.SelectedRows[0].Cells["TRIP_ID"].Value);
+            int tripId = Convert.ToInt32(dgvPending.SelectedRows[0].Cells["TRIP_ID"].Value);
 
             using (var conn = new OracleConnection(_connStr))
             {
                 conn.Open();
 
-                var assignCmd = new OracleCommand(
-                    "UPDATE TRIPS SET DRIVER_ID = :driverId WHERE TRIP_ID = :tripId",
-                    conn);
+                OracleCommand cmd = new OracleCommand("Pola.ACCEPT_TRIP", conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.BindByName = true;
 
-                assignCmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
-                assignCmd.Parameters.Add("tripId", OracleDbType.Int32).Value = tripId;
+                cmd.Parameters.Add("P_TRIP_ID", OracleDbType.Int32).Value = tripId;
+                cmd.Parameters.Add("P_DRIVER_ID", OracleDbType.Int32).Value = driver_Id;
 
-                assignCmd.ExecuteNonQuery();
-                // 2️⃣ Call stored procedure to update status
-                var statusCmd = new OracleCommand("UpdateTripStatus", conn);
-                statusCmd.CommandType = CommandType.StoredProcedure;
+                cmd.ExecuteNonQuery();
 
-                statusCmd.Parameters.Add("p_trip_id", OracleDbType.Int32).Value = tripId;
-                statusCmd.Parameters.Add("p_status", OracleDbType.Varchar2).Value = "ACCEPTED";
-
-                statusCmd.ExecuteNonQuery();
+                accepted_TripId = tripId;
+                TripId_txt.Text = tripId.ToString();
+                TripId_txt.Enabled = false;
 
                 MessageBox.Show("Trip accepted successfully!");
+
+                // Switch radio to No and lock both — can't change until trip is done
+                radioBtn_no.Checked = true;
+                radioBtn_yes.Enabled = false;
+                radioBtn_no.Enabled = false;
+                btn_Save.Enabled = false;
 
                 LoadPendingTrips();
             }
@@ -176,25 +227,20 @@ namespace SWE_Project
             {
                 conn.Open();
 
-                // 1 — Reset DRIVER_ID to NULL, keep STATUS as PENDING for other drivers
-                var assignCmd = new OracleCommand(
-                    "UPDATE TRIPS SET DRIVER_ID = NULL, STATUS = 'PENDING' " +
-                    "WHERE TRIP_ID = :tripId", conn);
-                assignCmd.Parameters.Add("tripId", OracleDbType.Int32).Value = tripId;
-                assignCmd.ExecuteNonQuery();
+                var cmd = new OracleCommand("Pola.DECLINE_TRIP", conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.BindByName = true;
 
-                // 2 — Record that THIS driver declined this trip
-                var declineCmd = new OracleCommand(
-                    "INSERT INTO DECLINED_TRIPS (DRIVER_ID, TRIP_ID) VALUES (:driverId, :tripId)", conn);
-                declineCmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
-                declineCmd.Parameters.Add("tripId", OracleDbType.Int32).Value = tripId;
-                declineCmd.ExecuteNonQuery();
+                cmd.Parameters.Add("P_TRIP_ID", OracleDbType.Int32).Value = tripId;
+                cmd.Parameters.Add("P_DRIVER_ID", OracleDbType.Int32).Value = driver_Id;
+
+                cmd.ExecuteNonQuery();
 
                 MessageBox.Show("Trip declined. It will be available for other drivers.");
                 LoadPendingTrips();
             }
         }
-        
+
 
         private void grpDriver_Enter_1(object sender, EventArgs e)
         {
@@ -246,13 +292,47 @@ namespace SWE_Project
 
         private void LoadPendingTrips()
         {
+            using (var checkConn = new OracleConnection(_connStr))
+            {
+                checkConn.Open();
+
+                // Check if driver is available
+                var availCmd = new OracleCommand(
+                    "SELECT IS_AVAILABLE FROM DRIVERS WHERE DRIVER_ID = :driverId", checkConn);
+                availCmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+                string isAvailable = availCmd.ExecuteScalar().ToString().Trim();
+
+                if (isAvailable == "N")
+                {
+                    // Check WHY they are unavailable — active trip or manually offline
+                    var tripCmd = new OracleCommand(
+                        "SELECT COUNT(*) FROM TRIPS " +
+                        "WHERE DRIVER_ID = :driverId " +
+                        "AND STATUS IN ('ACCEPTED', 'DRIVER_ON_WAY', 'DRIVER_ARRIVED', 'IN_PROGRESS')", checkConn);
+                    tripCmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+
+                    int activeTrips = Convert.ToInt32(tripCmd.ExecuteScalar());
+
+                    dgvPending.DataSource = null;
+
+                    if (activeTrips > 0)
+                        // Driver is on an active trip
+                        MessageBox.Show("You are currently on a trip. No new trips available.");
+                    else
+                        // Driver manually went offline
+                        MessageBox.Show("You are offline. Switch to available to receive new trips.");
+
+                    return;
+                }
+            }
+
+            // Driver is available — load pending trips via stored procedure
             OracleConnection conn = new OracleConnection(_connStr);
 
             OracleCommand cmd = new OracleCommand("Pola.GET_PENDING_TRIPS", conn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.BindByName = true;
 
-            // Pass current driver so their declined trips are hidden from them
             cmd.Parameters.Add("P_DRIVER_ID", OracleDbType.Int32).Value = driver_Id;
             cmd.Parameters.Add("P_CURSOR", OracleDbType.RefCursor).Direction = ParameterDirection.Output;
 
@@ -281,6 +361,197 @@ namespace SWE_Project
 
         }
 
-      
+        private void Trip_label_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void TripId_txt_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btn_UpdateStatus_Click(object sender, EventArgs e)
+        {
+
+            if (accepted_TripId == 0)
+            {
+                MessageBox.Show("No accepted trip found. Please accept a trip first.");
+                return;
+            }
+
+            if (cmbStatusUpdate.SelectedItem == null)
+            {
+                MessageBox.Show("Please select a status.");
+                return;
+            }
+
+            string newStatus = cmbStatusUpdate.SelectedItem.ToString();
+
+            using (var conn = new OracleConnection(_connStr))
+            {
+                conn.Open();
+
+                var cmd = new OracleCommand("Pola.UpdateTripStatus", conn);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.BindByName = true;
+
+                cmd.Parameters.Add("p_trip_id", OracleDbType.Int32).Value = accepted_TripId;
+                cmd.Parameters.Add("p_status", OracleDbType.Varchar2).Value = newStatus;
+                cmd.Parameters.Add("p_driver_id", OracleDbType.Int32).Value = driver_Id;
+
+                cmd.ExecuteNonQuery();
+
+                MessageBox.Show($"Trip {accepted_TripId} marked as {newStatus} successfully!");
+
+                // Reset accepted trip
+                accepted_TripId = 0;
+                TripId_txt.Text = "";
+                TripId_txt.Enabled = false;
+
+                // Unlock radio buttons
+                radioBtn_yes.Checked = true;
+                radioBtn_yes.Enabled = true;
+                radioBtn_no.Enabled = true;
+                btn_Save.Enabled = true;
+
+                cmbStatusUpdate.SelectedIndex = 0;
+
+                LoadAvailability();
+                LoadPendingTrips();
+            }
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void grpAvailability_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        
+        private void btn_Save_Click(object sender, EventArgs e)
+        {
+            string currentAvail;
+
+            using (var conn = new OracleConnection(_connStr))
+            {
+                conn.Open();
+
+                var checkCmd = new OracleCommand(
+                    "SELECT IS_AVAILABLE FROM DRIVERS WHERE DRIVER_ID = :driverId", conn);
+                checkCmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+                currentAvail = checkCmd.ExecuteScalar().ToString().Trim();
+            }
+
+            // No change made
+            if (currentAvail == "Y" && radioBtn_yes.Checked)
+            {
+                MessageBox.Show("You are already available.");
+                return;
+            }
+
+            if (currentAvail == "N" && radioBtn_no.Checked)
+            {
+                MessageBox.Show("You are already offline.");
+                return;
+            }
+
+            // Y → N : always allowed
+            if (currentAvail == "Y" && radioBtn_no.Checked)
+            {
+                using (var conn = new OracleConnection(_connStr))
+                {
+                    conn.Open();
+
+                    var cmd = new OracleCommand(
+                        "UPDATE DRIVERS SET IS_AVAILABLE = 'N' WHERE DRIVER_ID = :driverId", conn);
+                    cmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+                    cmd.ExecuteNonQuery();
+
+                    MessageBox.Show("You are now offline. You will not receive new trips.");
+                    LoadAvailability();
+                    LoadPendingTrips();
+                }
+            }
+
+            // N → Y : only allowed if no active trip
+            else if (currentAvail == "N" && radioBtn_yes.Checked)
+            {
+                using (var conn = new OracleConnection(_connStr))
+                {
+                    conn.Open();
+
+                    // Check active trips only
+                    var checkCmd = new OracleCommand(
+                        "SELECT COUNT(*) FROM TRIPS " +
+                        "WHERE DRIVER_ID = :driverId " +
+                        "AND STATUS IN ('ACCEPTED','DRIVER_ON_WAY','DRIVER_ARRIVED','IN_PROGRESS')", conn);
+                    checkCmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+
+                    int activeTrips = Convert.ToInt32(checkCmd.ExecuteScalar());
+
+                    if (activeTrips > 0)
+                    {
+                        // Blocked — mid trip
+                        MessageBox.Show("You cannot go online. You are still assigned to an active trip.");
+                        radioBtn_no.Checked = true;
+                        return;
+                    }
+
+                    // Safe to go online
+                    var cmd = new OracleCommand(
+                        "UPDATE DRIVERS SET IS_AVAILABLE = 'Y' WHERE DRIVER_ID = :driverId", conn);
+                    cmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+                    cmd.ExecuteNonQuery();
+
+                    MessageBox.Show("You are now online and will receive new trips.");
+                    LoadAvailability();
+                    LoadPendingTrips();
+                }
+            }
+        }
+
+        private void radioBtn_yes_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void radioBtn_no_CheckedChanged(object sender, EventArgs e)
+        {
+
+        }
+        private void LoadAvailability()
+        {
+            using (var conn = new OracleConnection(_connStr))
+            {
+                conn.Open();
+
+                var cmd = new OracleCommand(
+                    "SELECT IS_AVAILABLE FROM DRIVERS WHERE DRIVER_ID = :driverId", conn);
+                cmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
+
+                string isAvailable = cmd.ExecuteScalar().ToString().Trim();
+
+                if (isAvailable == "Y")
+                {
+                    radioBtn_yes.Checked = true;
+                    radioBtn_no.Checked = false;
+                }
+                else
+                {
+                    radioBtn_no.Checked = true;
+                    radioBtn_yes.Checked = false;
+                }
+            }
+        }
+
+        private void cmbStatusUpdate_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }
