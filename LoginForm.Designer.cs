@@ -39,9 +39,10 @@
             // 
             this.Email.AutoSize = true;
             this.Email.Font = new System.Drawing.Font("Cambria", 22.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.Email.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.Email.Location = new System.Drawing.Point(509, 329);
             this.Email.Name = "Email";
-            this.Email.Size = new System.Drawing.Size(264, 43);
+            this.Email.Size = new System.Drawing.Size(273, 44);
             this.Email.TabIndex = 1;
             this.Email.Text = "Phone Number";
             // 
@@ -49,9 +50,10 @@
             // 
             this.Password.AutoSize = true;
             this.Password.Font = new System.Drawing.Font("Cambria", 22.2F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.Password.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.Password.Location = new System.Drawing.Point(509, 384);
             this.Password.Name = "Password";
-            this.Password.Size = new System.Drawing.Size(180, 43);
+            this.Password.Size = new System.Drawing.Size(187, 44);
             this.Password.TabIndex = 2;
             this.Password.Text = "Password";
             // 

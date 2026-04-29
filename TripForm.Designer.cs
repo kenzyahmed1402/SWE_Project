@@ -53,6 +53,8 @@
             this.label5 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.grbPayment = new System.Windows.Forms.GroupBox();
+            this.txt_CancelFee = new System.Windows.Forms.TextBox();
+            this.label12 = new System.Windows.Forms.Label();
             this.btn_Pay = new System.Windows.Forms.Button();
             this.panel2 = new System.Windows.Forms.Panel();
             this.CardBalance_txt = new System.Windows.Forms.TextBox();
@@ -68,8 +70,6 @@
             this.label7 = new System.Windows.Forms.Label();
             this.backgroundWorker1 = new System.ComponentModel.BackgroundWorker();
             this.button1 = new System.Windows.Forms.Button();
-            this.label12 = new System.Windows.Forms.Label();
-            this.txt_CancelFee = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.TripsGrid)).BeginInit();
             this.grpRatings.SuspendLayout();
             this.grbPayment.SuspendLayout();
@@ -86,7 +86,7 @@
             // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Cambria", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.label1.Location = new System.Drawing.Point(23, 7);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(153, 23);
@@ -108,7 +108,7 @@
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Cambria", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.label2.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.label2.Location = new System.Drawing.Point(23, 110);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(115, 23);
@@ -130,7 +130,7 @@
             // 
             this.label3.AutoSize = true;
             this.label3.Font = new System.Drawing.Font("Cambria", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.label3.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.label3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.label3.Location = new System.Drawing.Point(23, 218);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(190, 23);
@@ -188,10 +188,10 @@
             // 
             this.TripHist_label.AutoSize = true;
             this.TripHist_label.Font = new System.Drawing.Font("Cambria", 13.8F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))), System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.TripHist_label.ForeColor = System.Drawing.SystemColors.ControlText;
+            this.TripHist_label.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.TripHist_label.Location = new System.Drawing.Point(21, 430);
             this.TripHist_label.Name = "TripHist_label";
-            this.TripHist_label.Size = new System.Drawing.Size(151, 27);
+            this.TripHist_label.Size = new System.Drawing.Size(159, 28);
             this.TripHist_label.TabIndex = 17;
             this.TripHist_label.Text = "Trips History ";
             this.TripHist_label.Click += new System.EventHandler(this.TripHist_label_Click);
@@ -210,10 +210,11 @@
             this.grpRatings.Controls.Add(this.label5);
             this.grpRatings.Controls.Add(this.label4);
             this.grpRatings.Font = new System.Drawing.Font("Cambria", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.grpRatings.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.grpRatings.Location = new System.Drawing.Point(681, 31);
-            this.grpRatings.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.grpRatings.Margin = new System.Windows.Forms.Padding(2);
             this.grpRatings.Name = "grpRatings";
-            this.grpRatings.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.grpRatings.Padding = new System.Windows.Forms.Padding(2);
             this.grpRatings.Size = new System.Drawing.Size(543, 242);
             this.grpRatings.TabIndex = 18;
             this.grpRatings.TabStop = false;
@@ -225,7 +226,7 @@
             this.Save_btn.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.Save_btn.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(248)))), ((int)(((byte)(250)))));
             this.Save_btn.Location = new System.Drawing.Point(429, 186);
-            this.Save_btn.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Save_btn.Margin = new System.Windows.Forms.Padding(2);
             this.Save_btn.Name = "Save_btn";
             this.Save_btn.Size = new System.Drawing.Size(100, 45);
             this.Save_btn.TabIndex = 11;
@@ -238,7 +239,7 @@
             this.rbtn_3.AutoSize = true;
             this.rbtn_3.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbtn_3.Location = new System.Drawing.Point(292, 108);
-            this.rbtn_3.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.rbtn_3.Margin = new System.Windows.Forms.Padding(2);
             this.rbtn_3.Name = "rbtn_3";
             this.rbtn_3.Size = new System.Drawing.Size(39, 24);
             this.rbtn_3.TabIndex = 10;
@@ -252,7 +253,7 @@
             this.rbtn_4.AutoSize = true;
             this.rbtn_4.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbtn_4.Location = new System.Drawing.Point(349, 108);
-            this.rbtn_4.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.rbtn_4.Margin = new System.Windows.Forms.Padding(2);
             this.rbtn_4.Name = "rbtn_4";
             this.rbtn_4.Size = new System.Drawing.Size(39, 24);
             this.rbtn_4.TabIndex = 9;
@@ -266,7 +267,7 @@
             this.rbtn_5.AutoSize = true;
             this.rbtn_5.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbtn_5.Location = new System.Drawing.Point(398, 108);
-            this.rbtn_5.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.rbtn_5.Margin = new System.Windows.Forms.Padding(2);
             this.rbtn_5.Name = "rbtn_5";
             this.rbtn_5.Size = new System.Drawing.Size(39, 24);
             this.rbtn_5.TabIndex = 8;
@@ -280,7 +281,7 @@
             this.rbtn_2.AutoSize = true;
             this.rbtn_2.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbtn_2.Location = new System.Drawing.Point(236, 108);
-            this.rbtn_2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.rbtn_2.Margin = new System.Windows.Forms.Padding(2);
             this.rbtn_2.Name = "rbtn_2";
             this.rbtn_2.Size = new System.Drawing.Size(39, 24);
             this.rbtn_2.TabIndex = 7;
@@ -294,7 +295,7 @@
             this.rbtn_1.AutoSize = true;
             this.rbtn_1.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.rbtn_1.Location = new System.Drawing.Point(180, 108);
-            this.rbtn_1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.rbtn_1.Margin = new System.Windows.Forms.Padding(2);
             this.rbtn_1.Name = "rbtn_1";
             this.rbtn_1.Size = new System.Drawing.Size(39, 24);
             this.rbtn_1.TabIndex = 6;
@@ -306,7 +307,7 @@
             // Complaint_txt
             // 
             this.Complaint_txt.Location = new System.Drawing.Point(176, 158);
-            this.Complaint_txt.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Complaint_txt.Margin = new System.Windows.Forms.Padding(2);
             this.Complaint_txt.Name = "Complaint_txt";
             this.Complaint_txt.Size = new System.Drawing.Size(192, 31);
             this.Complaint_txt.TabIndex = 5;
@@ -315,7 +316,7 @@
             // TripId_txt
             // 
             this.TripId_txt.Location = new System.Drawing.Point(177, 39);
-            this.TripId_txt.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.TripId_txt.Margin = new System.Windows.Forms.Padding(2);
             this.TripId_txt.Name = "TripId_txt";
             this.TripId_txt.Size = new System.Drawing.Size(192, 31);
             this.TripId_txt.TabIndex = 3;
@@ -370,23 +371,41 @@
             this.grbPayment.Controls.Add(this.label8);
             this.grbPayment.Controls.Add(this.label7);
             this.grbPayment.Font = new System.Drawing.Font("Cambria", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.grbPayment.ForeColor = System.Drawing.Color.Black;
+            this.grbPayment.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.grbPayment.Location = new System.Drawing.Point(701, 298);
-            this.grbPayment.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.grbPayment.Margin = new System.Windows.Forms.Padding(2);
             this.grbPayment.Name = "grbPayment";
-            this.grbPayment.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.grbPayment.Padding = new System.Windows.Forms.Padding(2);
             this.grbPayment.Size = new System.Drawing.Size(534, 432);
             this.grbPayment.TabIndex = 19;
             this.grbPayment.TabStop = false;
             this.grbPayment.Text = "PAYMENT";
             this.grbPayment.Enter += new System.EventHandler(this.grbPayment_Enter);
             // 
+            // txt_CancelFee
+            // 
+            this.txt_CancelFee.Location = new System.Drawing.Point(265, 189);
+            this.txt_CancelFee.Name = "txt_CancelFee";
+            this.txt_CancelFee.Size = new System.Drawing.Size(152, 31);
+            this.txt_CancelFee.TabIndex = 13;
+            // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Font = new System.Drawing.Font("Cambria", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
+            this.label12.Location = new System.Drawing.Point(82, 197);
+            this.label12.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(165, 23);
+            this.label12.TabIndex = 12;
+            this.label12.Text = "Cancellation Fee :";
+            // 
             // btn_Pay
             // 
             this.btn_Pay.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(17)))), ((int)(((byte)(24)))), ((int)(((byte)(39)))));
             this.btn_Pay.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(248)))), ((int)(((byte)(250)))));
             this.btn_Pay.Location = new System.Drawing.Point(193, 378);
-            this.btn_Pay.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.btn_Pay.Margin = new System.Windows.Forms.Padding(2);
             this.btn_Pay.Name = "btn_Pay";
             this.btn_Pay.Size = new System.Drawing.Size(193, 34);
             this.btn_Pay.TabIndex = 11;
@@ -402,7 +421,7 @@
             this.panel2.Controls.Add(this.label11);
             this.panel2.ForeColor = System.Drawing.Color.Black;
             this.panel2.Location = new System.Drawing.Point(121, 311);
-            this.panel2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panel2.Margin = new System.Windows.Forms.Padding(2);
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(329, 45);
             this.panel2.TabIndex = 10;
@@ -411,7 +430,7 @@
             // CardBalance_txt
             // 
             this.CardBalance_txt.Location = new System.Drawing.Point(144, 9);
-            this.CardBalance_txt.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.CardBalance_txt.Margin = new System.Windows.Forms.Padding(2);
             this.CardBalance_txt.Name = "CardBalance_txt";
             this.CardBalance_txt.Size = new System.Drawing.Size(152, 31);
             this.CardBalance_txt.TabIndex = 1;
@@ -433,7 +452,7 @@
             // txt_totalFare
             // 
             this.txt_totalFare.Location = new System.Drawing.Point(265, 260);
-            this.txt_totalFare.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txt_totalFare.Margin = new System.Windows.Forms.Padding(2);
             this.txt_totalFare.Name = "txt_totalFare";
             this.txt_totalFare.Size = new System.Drawing.Size(152, 31);
             this.txt_totalFare.TabIndex = 9;
@@ -442,7 +461,7 @@
             // txt_WaitingFare
             // 
             this.txt_WaitingFare.Location = new System.Drawing.Point(265, 142);
-            this.txt_WaitingFare.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txt_WaitingFare.Margin = new System.Windows.Forms.Padding(2);
             this.txt_WaitingFare.Name = "txt_WaitingFare";
             this.txt_WaitingFare.Size = new System.Drawing.Size(152, 31);
             this.txt_WaitingFare.TabIndex = 8;
@@ -451,7 +470,7 @@
             // txt_BaseFare
             // 
             this.txt_BaseFare.Location = new System.Drawing.Point(265, 89);
-            this.txt_BaseFare.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txt_BaseFare.Margin = new System.Windows.Forms.Padding(2);
             this.txt_BaseFare.Name = "txt_BaseFare";
             this.txt_BaseFare.Size = new System.Drawing.Size(152, 31);
             this.txt_BaseFare.TabIndex = 7;
@@ -460,7 +479,7 @@
             // txt_trip_id
             // 
             this.txt_trip_id.Location = new System.Drawing.Point(265, 41);
-            this.txt_trip_id.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.txt_trip_id.Margin = new System.Windows.Forms.Padding(2);
             this.txt_trip_id.Name = "txt_trip_id";
             this.txt_trip_id.Size = new System.Drawing.Size(152, 31);
             this.txt_trip_id.TabIndex = 6;
@@ -471,7 +490,7 @@
             this.panel1.BackColor = System.Drawing.SystemColors.ControlDarkDark;
             this.panel1.ForeColor = System.Drawing.Color.Black;
             this.panel1.Location = new System.Drawing.Point(85, 250);
-            this.panel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.panel1.Margin = new System.Windows.Forms.Padding(2);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(425, 3);
             this.panel1.TabIndex = 5;
@@ -533,24 +552,6 @@
             this.button1.Text = "Log Out";
             this.button1.UseVisualStyleBackColor = false;
             this.button1.Click += new System.EventHandler(this.button1_Click);
-            // 
-            // label12
-            // 
-            this.label12.AutoSize = true;
-            this.label12.Font = new System.Drawing.Font("Cambria", 12F, ((System.Drawing.FontStyle)((System.Drawing.FontStyle.Bold | System.Drawing.FontStyle.Italic))));
-            this.label12.Location = new System.Drawing.Point(82, 197);
-            this.label12.Margin = new System.Windows.Forms.Padding(2, 0, 2, 0);
-            this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(165, 23);
-            this.label12.TabIndex = 12;
-            this.label12.Text = "Cancellation Fee :";
-            // 
-            // txt_CancelFee
-            // 
-            this.txt_CancelFee.Location = new System.Drawing.Point(265, 189);
-            this.txt_CancelFee.Name = "txt_CancelFee";
-            this.txt_CancelFee.Size = new System.Drawing.Size(152, 31);
-            this.txt_CancelFee.TabIndex = 13;
             // 
             // TripForm
             // 
