@@ -20,7 +20,7 @@ namespace SWE_Project
         private decimal pendingTotalFare = 0;
         private int currentDriverId = 0;
         private int passengerId;
-        OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=Pola;Password=0000;");
+        OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=UberApp;Password=UberApp123;");
 
         public TripForm(int passengerId)
         {
@@ -54,6 +54,7 @@ namespace SWE_Project
             cmd.Parameters.Add("P_WAITING_FEE", OracleDbType.Decimal).Direction = ParameterDirection.Output;
             cmd.Parameters.Add("P_TOTAL_FARE", OracleDbType.Decimal).Direction = ParameterDirection.Output;
             cmd.Parameters.Add("P_BALANCE", OracleDbType.Decimal).Direction = ParameterDirection.Output;
+            cmd.Parameters.Add("P_CANCELLATION_FEE", OracleDbType.Decimal).Direction = ParameterDirection.Output;
 
             if (conn.State == ConnectionState.Closed) conn.Open();
             cmd.ExecuteNonQuery();
@@ -77,19 +78,41 @@ namespace SWE_Project
             var waitFeeVal = cmd.Parameters["P_WAITING_FEE"].Value;
             var totalFareVal = cmd.Parameters["P_TOTAL_FARE"].Value;
             var balanceVal = cmd.Parameters["P_BALANCE"].Value;
+            var cancelFeeVal = cmd.Parameters["P_CANCELLATION_FEE"].Value;
 
             int baseFare = (baseFareVal == null || ((OracleDecimal)baseFareVal).IsNull) ? 0 : ((OracleDecimal)baseFareVal).ToInt32();
             int waitingFee = (waitFeeVal == null || ((OracleDecimal)waitFeeVal).IsNull) ? 0 : ((OracleDecimal)waitFeeVal).ToInt32();
             int totalFare = (totalFareVal == null || ((OracleDecimal)totalFareVal).IsNull) ? 0 : ((OracleDecimal)totalFareVal).ToInt32();
             int balance = (balanceVal == null || ((OracleDecimal)balanceVal).IsNull) ? 0 : ((OracleDecimal)balanceVal).ToInt32();
+            int cancelFee = (cancelFeeVal == null || ((OracleDecimal)cancelFeeVal).IsNull) ? 0 : ((OracleDecimal)cancelFeeVal).ToInt32();
+
 
             pendingPayTripId = ((OracleDecimal)tripIdVal).ToInt32();
             pendingTotalFare = totalFare;
 
             txt_trip_id.Text = pendingPayTripId.ToString();
-            txt_BaseFare.Text = baseFare + " EGP";
-            txt_WaitingFare.Text = waitingFee + " EGP";
-            txt_totalFare.Text = totalFare + " EGP";
+
+
+
+            // If cancellation fee exists, it's the only charge
+            if (cancelFee > 0)
+            {
+                txt_BaseFare.Text = "0 EGP";
+                txt_WaitingFare.Text = "0 EGP";
+                txt_CancelFee.Text = cancelFee + " EGP";
+                txt_totalFare.Text = cancelFee + " EGP";
+                pendingTotalFare = cancelFee;
+            }
+            else
+            {
+                txt_BaseFare.Text = baseFare + " EGP";
+                txt_WaitingFare.Text = waitingFee + " EGP";
+                txt_CancelFee.Text = "0 EGP";
+                txt_totalFare.Text = totalFare + " EGP";
+            }
+
+
+
             CardBalance_txt.Text = balance + " EGP";
 
             if (balance >= totalFare)
@@ -110,16 +133,21 @@ namespace SWE_Project
             OracleCommand cmd = new OracleCommand();
             cmd.Connection = conn;
             cmd.CommandType = CommandType.Text;
-            cmd.CommandText = @"SELECT TRIP_ID, DRIVER_ID FROM (
-                            SELECT TRIP_ID, DRIVER_ID FROM TRIPS 
-                            WHERE PASSENGER_ID = :passengerId 
-                            AND STATUS = 'COMPLETED' 
-                            AND TRIP_ID NOT IN (
-                                SELECT TRIP_ID FROM RATINGS 
-                                WHERE PASSENGER_ID = :passengerId2
-                            )
-                            ORDER BY END_TIME DESC
-                        ) WHERE ROWNUM = 1";
+            cmd.CommandText = cmd.CommandText = @"
+                            SELECT TRIP_ID, DRIVER_ID FROM (
+                                SELECT TRIP_ID, DRIVER_ID, END_TIME
+                                FROM TRIPS 
+                                WHERE PASSENGER_ID = :passengerId 
+                                AND (
+                                    STATUS = 'COMPLETED' 
+                                    OR (STATUS = 'CANCELLED' AND DRIVER_ID IS NOT NULL)
+                                )
+                                AND TRIP_ID NOT IN (
+                                    SELECT TRIP_ID FROM RATINGS 
+                                    WHERE PASSENGER_ID = :passengerId2
+                                )
+                                ORDER BY END_TIME DESC
+                            ) WHERE ROWNUM = 1";
 
             cmd.Parameters.Add("passengerId", OracleDbType.Decimal).Value = passengerId;
             cmd.Parameters.Add("passengerId2", OracleDbType.Decimal).Value = passengerId;
@@ -160,8 +188,8 @@ namespace SWE_Project
                 DestinationCombo.Items.Add(loc);
             }
 
-            PickUpCombo.SelectedIndex = 0;
-            DestinationCombo.SelectedIndex = 1;
+            PickUpCombo.SelectedIndex = -1;
+            DestinationCombo.SelectedIndex = -1;
             UpdateFare();
         }
 
@@ -178,11 +206,9 @@ namespace SWE_Project
             OracleCommand cmd = new OracleCommand();
             cmd.Connection = conn;
             cmd.CommandType = CommandType.Text;
-            cmd.CommandText = @"SELECT BASE_FARE FROM TRIPS 
-                        WHERE PICKUP_LOC = :pickup 
-                        AND DESTINATION = :destination 
-                        AND ROWNUM = 1";
-
+            cmd.CommandText = @"SELECT BASE_FARE FROM FARE_TABLE 
+                                WHERE PICKUP_LOC = :pickup 
+                                AND DESTINATION = :destination";
             cmd.Parameters.Add("pickup", OracleDbType.Varchar2).Value = PickUpCombo.SelectedItem.ToString();
             cmd.Parameters.Add("destination", OracleDbType.Varchar2).Value = DestinationCombo.SelectedItem.ToString();
 
@@ -310,7 +336,7 @@ namespace SWE_Project
 
             OracleCommand cmd = new OracleCommand();
             cmd.Connection = conn;
-            cmd.CommandText = "Pola.CANCEL_TRIP";
+            cmd.CommandText = "CANCEL_TRIP";
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.BindByName = true;
 
@@ -323,7 +349,31 @@ namespace SWE_Project
             conn.Close();
             decimal fee = ((OracleDecimal)cmd.Parameters["P_CANCEL_FEE"].Value).ToInt32();
             MessageBox.Show("Trip cancelled. Cancellation fee: " + fee + " EGP");
+
+            
+
+            // Set all other fees to zero, show only cancellation fee
+            txt_BaseFare.Text = "0 EGP";
+            txt_WaitingFare.Text = "0 EGP";          // if you have a waiting fee textbox
+            txt_CancelFee.Text = fee + " EGP";
+            txt_totalFare.Text = fee + " EGP";       // total = cancellation fee only
+
+            if (fee > 0)
+            {
+                MessageBox.Show("Trip cancelled after driver acceptance.\nCancellation fee: " + fee + " EGP\n\nPlease pay the cancellation fee.",
+                    "Trip Cancelled", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            else
+            {
+                MessageBox.Show("Trip cancelled before driver acceptance.\nNo cancellation fee.",
+                    "Trip Cancelled", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                txt_CancelFee.Text = "0 EGP";
+            }
+
+
+
             LoadTripHistory();
+            RefreshPaymentGroup();
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -332,10 +382,45 @@ namespace SWE_Project
         }
 
         private void BookBtn_Click_1(object sender, EventArgs e)
-        {
+        {  // ── Step 1: Validate selections ──────────────────────────────────
+            if (PickUpCombo.SelectedItem == null || DestinationCombo.SelectedItem == null)
+            {
+                MessageBox.Show("Please select pickup and destination.");
+                return;
+            }
+
+            if (PickUpCombo.SelectedItem.ToString() == DestinationCombo.SelectedItem.ToString())
+            {
+                MessageBox.Show("Pickup and destination cannot be the same!");
+                return;
+            }
+
+
+            // ── Step 2: Get fare from FARE_TABLE ─────────────────────────────
+            OracleCommand fareCmd = new OracleCommand();
+            fareCmd.Connection = conn;
+            fareCmd.CommandType = CommandType.Text;
+            fareCmd.CommandText = "SELECT BASE_FARE FROM FARE_TABLE WHERE PICKUP_LOC = :pickup AND DESTINATION = :destination";
+            fareCmd.Parameters.Add("pickup", OracleDbType.Varchar2).Value = PickUpCombo.SelectedItem.ToString();
+            fareCmd.Parameters.Add("destination", OracleDbType.Varchar2).Value = DestinationCombo.SelectedItem.ToString();
+
+            if (conn.State == ConnectionState.Closed) conn.Open();
+            object fareResult = fareCmd.ExecuteScalar();
+            conn.Close();
+
+            if (fareResult == null)
+            {
+                MessageBox.Show("No fare found for this route. Please select a different route.",
+                    "Fare Not Found", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int baseFare = Convert.ToInt32(fareResult);
+
+            // ── Step 2: Check card balance BEFORE booking ────────────────────
             OracleCommand balanceCmd = new OracleCommand();
             balanceCmd.Connection = conn;
-            balanceCmd.CommandText = "Pola.GetCardBalance";
+            balanceCmd.CommandText = "UBERAPP.GetCardBalance";
             balanceCmd.CommandType = CommandType.StoredProcedure;
             balanceCmd.BindByName = true;
 
@@ -356,7 +441,7 @@ namespace SWE_Project
             }
 
             int cardBalance = ((OracleDecimal)balVal).ToInt32();
-            int baseFare = 45;
+           
 
             if (cardBalance < baseFare)
             {
@@ -368,9 +453,29 @@ namespace SWE_Project
                     "Insufficient Balance", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+
+            // ── Step 3: Balance OK → insert trip ────────────────────────────
+            OracleCommand cmd = new OracleCommand();
+            cmd.Connection = conn;
+            cmd.CommandType = CommandType.Text;
+            cmd.CommandText = @"INSERT INTO TRIPS 
+                (PASSENGER_ID, PICKUP_LOC, DESTINATION, STATUS, BASE_FARE, WAITING_FEE, CANCELLATION_FEE)
+                VALUES 
+                (:passengerId, :pickup, :destination, 'PENDING', 45, 0, 0)";
+
+            cmd.Parameters.Add("passengerId", OracleDbType.Decimal).Value = passengerId;
+            cmd.Parameters.Add("pickup", OracleDbType.Varchar2).Value = PickUpCombo.SelectedItem.ToString();
+            cmd.Parameters.Add("destination", OracleDbType.Varchar2).Value = DestinationCombo.SelectedItem.ToString();
+
+            if (conn.State == ConnectionState.Closed) conn.Open();
+            cmd.ExecuteNonQuery();
+            conn.Close();
+
+            MessageBox.Show("Trip booked successfully! Status: PENDING");
+            LoadTripHistory();
         }
 
-        
+
 
         private void label2_Click(object sender, EventArgs e)
         {
@@ -392,11 +497,7 @@ namespace SWE_Project
             LoadTripHistory();
         }
 
-        private void fileToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-
-        }
-
+       
         private void formsToolStripMenuItem_Click(object sender, EventArgs e)
         {
 
@@ -516,7 +617,7 @@ namespace SWE_Project
 
         private void panel2_Paint(object sender, PaintEventArgs e)
         {
-            
+
         }
 
         private void txt_trip_id_TextChanged(object sender, EventArgs e)
@@ -548,7 +649,7 @@ namespace SWE_Project
         {
             OracleCommand cmd = new OracleCommand();
             cmd.Connection = conn;
-            cmd.CommandText = "Pola.PAY_TRIP";
+            cmd.CommandText = "PAY_TRIP";
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.BindByName = true;
 
@@ -573,7 +674,6 @@ namespace SWE_Project
                     AutoFillLatestCompletedTrip();
                     LoadTripHistory();
                     break;
-
                 case "INSUFFICIENT_BALANCE":
                     MessageBox.Show("Insufficient card balance. Please top up.",
                         "Payment Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -592,6 +692,21 @@ namespace SWE_Project
         }
 
         private void grbPayment_Enter(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+
+            if (conn.State == ConnectionState.Open)
+                conn.Close();
+
+            new LoginForm().Show();
+            this.Close();
+        }
+
+        private void label11_Click(object sender, EventArgs e)
         {
 
         }

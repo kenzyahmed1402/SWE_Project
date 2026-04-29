@@ -16,7 +16,7 @@ namespace SWE_Project
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new TripForm(2));
+            Application.Run(new SignUpForm());
         }
     } 
 }

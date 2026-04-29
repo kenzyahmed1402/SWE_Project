@@ -16,7 +16,7 @@ namespace SWE_Project
     {
 
          int driver_Id;
-         String _connStr ="Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))" +"(CONNECT_DATA=(SID=ORCL)));User Id=pola;Password=0000;";
+         String _connStr ="Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))" + "(CONNECT_DATA=(SID=ORCL)));User Id=UberApp;Password=UberApp123;";
 
         //Making Adapter + Dataset for commandbuilder can update
         OracleDataAdapter driverAdapter;
@@ -44,13 +44,13 @@ namespace SWE_Project
             {
                 "COMPLETED", "CANCELLED"
             });
-            cmbStatusFilter.SelectedIndex = 0;
+            cmbStatusFilter.SelectedIndex = -1;
 
             cmbStatusUpdate.Items.AddRange(new string[]
             {
                 "COMPLETED", "CANCELLED","DRIVER_ON_WAY","DRIVER_ARRIVED","IN_PROGRESS"
             });
-            cmbStatusUpdate.SelectedIndex = 0;
+            cmbStatusUpdate.SelectedIndex = -1;
 
 
             CheckAndLockIfOnTrip();
@@ -122,9 +122,9 @@ namespace SWE_Project
 
             OracleCommand cmd = new OracleCommand(
                 @"SELECT TRIP_ID, PICKUP_LOC, DESTINATION, TOTAL_FARE, STATUS 
-          FROM TRIPS 
-          WHERE DRIVER_ID = :driverId 
-          AND UPPER(STATUS) = UPPER(:status)", conn);
+                  FROM TRIPS 
+                  WHERE DRIVER_ID = :driverId 
+                  AND UPPER(STATUS) = UPPER(:status)", conn);
 
             cmd.Parameters.Add("driverId", OracleDbType.Int32).Value = driver_Id;
             cmd.Parameters.Add("status", OracleDbType.Varchar2).Value = statusFilter;
@@ -183,7 +183,7 @@ namespace SWE_Project
             {
                 conn.Open();
 
-                OracleCommand cmd = new OracleCommand("Pola.ACCEPT_TRIP", conn);
+                OracleCommand cmd = new OracleCommand("ACCEPT_TRIP", conn);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.BindByName = true;
 
@@ -227,7 +227,7 @@ namespace SWE_Project
             {
                 conn.Open();
 
-                var cmd = new OracleCommand("Pola.DECLINE_TRIP", conn);
+                var cmd = new OracleCommand("DECLINE_TRIP", conn);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.BindByName = true;
 
@@ -329,7 +329,7 @@ namespace SWE_Project
             // Driver is available — load pending trips via stored procedure
             OracleConnection conn = new OracleConnection(_connStr);
 
-            OracleCommand cmd = new OracleCommand("Pola.GET_PENDING_TRIPS", conn);
+            OracleCommand cmd = new OracleCommand("GET_PENDING_TRIPS", conn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.BindByName = true;
 
@@ -379,7 +379,6 @@ namespace SWE_Project
                 MessageBox.Show("No accepted trip found. Please accept a trip first.");
                 return;
             }
-
             if (cmbStatusUpdate.SelectedItem == null)
             {
                 MessageBox.Show("Please select a status.");
@@ -391,34 +390,37 @@ namespace SWE_Project
             using (var conn = new OracleConnection(_connStr))
             {
                 conn.Open();
-
-                var cmd = new OracleCommand("Pola.UpdateTripStatus", conn);
+                var cmd = new OracleCommand("UPDATETRIPSTATUS", conn);
                 cmd.CommandType = CommandType.StoredProcedure;
                 cmd.BindByName = true;
-
                 cmd.Parameters.Add("p_trip_id", OracleDbType.Int32).Value = accepted_TripId;
-                cmd.Parameters.Add("p_status", OracleDbType.Varchar2).Value = newStatus;
+                cmd.Parameters.Add("p_new_status", OracleDbType.Varchar2).Value = newStatus;
                 cmd.Parameters.Add("p_driver_id", OracleDbType.Int32).Value = driver_Id;
+
+                cmd.CommandTimeout = 5;
 
                 cmd.ExecuteNonQuery();
 
                 MessageBox.Show($"Trip {accepted_TripId} marked as {newStatus} successfully!");
 
-                // Reset accepted trip
-                accepted_TripId = 0;
-                TripId_txt.Text = "";
-                TripId_txt.Enabled = false;
+                // Only reset everything when the trip is fully done
+                if (newStatus == "COMPLETED" || newStatus == "CANCELLED")
+                {
+                    accepted_TripId = 0;
+                    TripId_txt.Text = "";
+                    TripId_txt.Enabled = false;
 
-                // Unlock radio buttons
-                radioBtn_yes.Checked = true;
-                radioBtn_yes.Enabled = true;
-                radioBtn_no.Enabled = true;
-                btn_Save.Enabled = true;
+                    radioBtn_yes.Checked = true;
+                    radioBtn_yes.Enabled = true;
+                    radioBtn_no.Enabled = true;
+                    btn_Save.Enabled = true;
 
-                cmbStatusUpdate.SelectedIndex = 0;
+                    LoadAvailability();
+                    LoadPendingTrips();
+                }
 
-                LoadAvailability();
-                LoadPendingTrips();
+                // Always reset the combo box after any update
+                cmbStatusUpdate.SelectedIndex = -1;
             }
         }
 
@@ -552,6 +554,17 @@ namespace SWE_Project
         private void cmbStatusUpdate_SelectedIndexChanged(object sender, EventArgs e)
         {
 
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            using (var conn = new OracleConnection(_connStr))
+            {
+                if (conn.State == ConnectionState.Open)
+                    conn.Close();
+            }
+            new LoginForm().Show();
+            this.Close();
         }
     }
 }

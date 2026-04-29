@@ -19,6 +19,7 @@ namespace SWE_Project
         {
 
             InitializeComponent();
+            
         }
 
        
@@ -35,16 +36,16 @@ namespace SWE_Project
         
     private void Login_Click(object sender, EventArgs e)
     {
-        OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=pola;Password=0000;");
+        OracleConnection conn = new OracleConnection("Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=127.0.0.1)(PORT=1521))(CONNECT_DATA=(SID=ORCL)));User Id=UberApp;Password=UberApp123;");
         conn.Open();
 
         OracleCommand cmd = new OracleCommand();
         cmd.Connection = conn;
-        cmd.CommandText = "Pola.LOGIN_USER";
+        cmd.CommandText = "UBERAPP.LOGIN_USER";
         cmd.CommandType = CommandType.StoredProcedure;
         cmd.BindByName = true;
 
-        cmd.Parameters.Add("P_EMAIL", OracleDbType.Varchar2, 100).Value = Email_Txt.Text;
+        cmd.Parameters.Add("P_PHONE", OracleDbType.Varchar2, 100).Value = Phone_Txt.Text;
         cmd.Parameters.Add("P_PASS", OracleDbType.Varchar2, 100).Value = Pass_Txt.Text;
 
         cmd.Parameters.Add("P_USER_ID", OracleDbType.Int32).Direction = ParameterDirection.Output;
@@ -56,7 +57,7 @@ namespace SWE_Project
 
     if (userId == 0)
         {
-            MessageBox.Show("Invalid email or password!");
+            MessageBox.Show("Invalid phone number or password!");
         }
         else
         {
@@ -65,17 +66,25 @@ namespace SWE_Project
                 if (role == "PASSENGER")
                 {
                     new TripForm(userId).Show();
-                    this.Hide();
+                    this.Close();
                 }
                 if (role == "DRIVER")
                 {
-                    new DriverFormDM(1).Show();
-                    this.Hide();
+                    OracleCommand driverCmd = new OracleCommand(
+                        "SELECT DRIVER_ID FROM DRIVERS WHERE USER_ID = :userId", conn);
+                    driverCmd.Parameters.Add("userId", OracleDbType.Int32).Value = userId;
+                    int driverId = Convert.ToInt32(driverCmd.ExecuteScalar());
+                    new DriverFormDM(driverId).Show();
+                    this.Close();
                 }
             }
 
         conn.Close();
     }
-        
+
+        private void LoginForm_Load(object sender, EventArgs e)
+        {
+            Pass_Txt.PasswordChar = '*';
+        }
     }
 }
